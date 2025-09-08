@@ -83,6 +83,23 @@ This will:
 - Run example queries
 - Save results to `rag_results.json`
 
+### Streamlit Web Interface
+
+Launch the web interface:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+**Features:**
+- 🏫 **Main Chat Interface** - Interactive Q&A with chat history
+- 📊 **Analytics Dashboard** - Query performance and usage statistics  
+- 🔧 **System Settings** - Configuration and system management
+- 📚 **Document Explorer** - Browse and search through documents
+- 📈 **Real-time Charts** - Processing times and document usage
+- 🎛️ **Search Controls** - Choose between different search methods
+- 💾 **Export Functionality** - Download chat history and analytics
+
 ### Command Line Interface
 
 Query directly from terminal:
