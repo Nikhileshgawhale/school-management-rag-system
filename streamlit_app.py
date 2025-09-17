@@ -219,8 +219,29 @@ def main():
                 col_idx = i % 3
                 with example_cols[col_idx]:
                     if st.button(f"📝 {example[:30]}...", key=f"example_{i}"):
-                        st.session_state.query_input = example
-                        st.rerun()
+                        # Process the example question directly
+                        if st.session_state.system_initialized:
+                            with st.spinner("Processing example question..."):
+                                try:
+                                    start_time = time.time()
+                                    result = st.session_state.rag_system.query(example)
+                                    processing_time = time.time() - start_time
+                                    
+                                    chat_entry = {
+                                        'question': example,
+                                        'answer': result['answers'],
+                                        'source': result['doc_id'],
+                                        'timestamp': datetime.now().strftime("%H:%M:%S"),
+                                        'processing_time': processing_time,
+                                        'search_results': None
+                                    }
+                                    st.session_state.chat_history.append(chat_entry)
+                                    st.session_state.query_count += 1
+                                    st.rerun()
+                                except Exception as e:
+                                    st.error(f"Error processing example: {str(e)}")
+                        else:
+                            st.error("Please initialize the system first.")
         
         # Process query
         if submit_button and query and st.session_state.system_initialized:
@@ -249,9 +270,6 @@ def main():
                     }
                     st.session_state.chat_history.append(chat_entry)
                     st.session_state.query_count += 1
-                    
-                    # Clear input
-                    st.session_state.query_input = ""
                     
                     st.rerun()
                     

@@ -6,7 +6,7 @@ import shutil
 from typing import List, Dict, Any, Optional, Tuple
 from langchain.schema import Document
 from langchain_chroma import Chroma
-from langchain_community.embeddings import SentenceTransformerEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from sentence_transformers import CrossEncoder
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -15,7 +15,7 @@ import config
 
 class HybridVectorStore:
     def __init__(self):
-        self.embeddings = SentenceTransformerEmbeddings(
+        self.embeddings = HuggingFaceEmbeddings(
             model_name=config.EMBEDDING_MODEL
         )
         self.reranker = CrossEncoder(config.RERANK_MODEL)
@@ -40,16 +40,31 @@ class HybridVectorStore:
         if not self.vector_store:
             self.initialize_vector_store()
         
+        # Clean documents to ensure ChromaDB compatibility
+        clean_documents = []
+        for doc in documents:
+            # Create a new document with only essential metadata
+            clean_doc = Document(
+                page_content=doc.page_content,
+                metadata={
+                    "doc_id": str(doc.metadata.get("doc_id", "unknown")),
+                    "source": str(doc.metadata.get("source", "unknown")),
+                    "chunk_id": str(doc.metadata.get("chunk_id", "0")),
+                    "chunk_size": str(doc.metadata.get("chunk_size", "0"))
+                }
+            )
+            clean_documents.append(clean_doc)
+        
         # Add to ChromaDB
-        self.vector_store.add_documents(documents)
+        self.vector_store.add_documents(clean_documents)
         
         # Store documents for TF-IDF
-        self.documents = documents
+        self.documents = clean_documents
         
         # Build TF-IDF index
         self._build_tfidf_index()
         
-        print(f"Added {len(documents)} documents to vector store")
+        print(f"Added {len(clean_documents)} documents to vector store")
     
     def _build_tfidf_index(self):
         """Build TF-IDF index for keyword search"""

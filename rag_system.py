@@ -7,14 +7,14 @@ import uuid
 from typing import Dict, Any, List, Optional
 from document_processor import DocumentProcessor
 from vector_store import HybridVectorStore
-from llm_interface import OllamaLLM
+from llm_interface import OllamaInterface
 import config
 
 class SchoolManagementRAG:
     def __init__(self):
         self.document_processor = DocumentProcessor()
         self.vector_store = HybridVectorStore()
-        self.llm = OllamaLLM()
+        self.llm = OllamaInterface()
         self.is_initialized = False
     
     def initialize_system(self, force_rebuild: bool = False) -> bool:

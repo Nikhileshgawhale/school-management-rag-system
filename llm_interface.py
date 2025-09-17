@@ -3,13 +3,13 @@ LLM interface for Ollama DeepSeek model integration
 """
 import json
 from typing import Dict, Any, List, Optional
-from langchain_community.llms import Ollama
+from langchain_ollama import OllamaLLM
 from langchain.schema import Document
 import config
 
-class OllamaLLM:
+class OllamaInterface:
     def __init__(self):
-        self.llm = Ollama(
+        self.llm = OllamaLLM(
             model=config.OLLAMA_MODEL,
             base_url=config.OLLAMA_BASE_URL,
             temperature=0.1  # Low temperature for more factual responses
@@ -51,6 +51,11 @@ class OllamaLLM:
             doc_id = doc.metadata.get("doc_id", "unknown")
             content = doc.page_content.strip()
             
+            # Clean up excessive whitespace and line breaks to make text more readable for LLM
+            import re
+            content = re.sub(r'\s+', ' ', content)  # Replace multiple whitespace with single space
+            content = content.replace(' . ', '. ').replace(' , ', ', ')  # Fix punctuation spacing
+            
             context_parts.append(f"Document: {doc_id}\nContent: {content}")
         
         return "\n\n".join(context_parts)
@@ -63,7 +68,7 @@ Question: {question}
 
 Context: No relevant documents found.
 
-Instructions: Since no relevant context is available, respond with "I don't know."
+Instructions: Since no relevant context is available, respond with EXACTLY "I don't know." (nothing else)
 
 Answer:"""
         
@@ -76,12 +81,13 @@ Context from school documents:
 Question: {question}
 
 Instructions:
-1. Answer the question based on the information provided in the context above
-2. Be specific and provide helpful details
-3. If you find relevant information, provide a clear and complete answer
-4. Only respond with "I don't know" if the context contains absolutely no relevant information
-5. Use your understanding to interpret the context and provide useful answers
-6. Quote or reference specific parts of the documents when possible
+1. Answer the question based ONLY on the information provided in the context above
+2. If you find relevant information in the context, provide a DIRECT and CONCISE answer
+3. If the context contains absolutely no relevant information to answer the question, respond with EXACTLY "I don't know." (nothing else)
+4. Do not make up information or use knowledge outside of the provided context
+5. Do NOT include phrases like "Sure, here's the answer" or "The answer is" - just give the direct answer
+6. Do NOT use bullet points or formatting - provide a simple, direct response
+7. Be as brief as possible while still being complete and accurate
 
 Answer:"""
         
@@ -92,11 +98,47 @@ Answer:"""
         # Clean up the response
         answer = response.strip()
         
-        # Check if the model indicated it doesn't know
-        if (("don't know" in answer.lower() and len(answer) < 50) or 
-            ("cannot" in answer.lower() and "find" in answer.lower()) or 
-            ("no information" in answer.lower()) or
-            (len(answer) < 10)):
+        # Remove common conversational prefixes and formatting
+        answer = self._clean_response(answer)
+        
+        # Check if the model indicated it doesn't know - be more strict
+        unknown_indicators = [
+            "don't know",
+            "do not know", 
+            "cannot find",
+            "unable to find",
+            "no information",
+            "not mentioned",
+            "not found",
+            "cannot answer",
+            "unable to answer",
+            "not available",
+            "no relevant",
+            "cannot determine"
+        ]
+        
+        # Check for any unknown indicators or very short responses
+        if (any(indicator in answer.lower() for indicator in unknown_indicators) or 
+            len(answer) < 10 or
+            not context_docs):
+            return {
+                "question": question,
+                "answers": config.UNKNOWN_ANSWER,
+                "doc_id": None
+            }
+        
+        # Additional check: if the answer seems to indicate uncertainty, force "I don't know."
+        uncertainty_phrases = [
+            "i'm not sure",
+            "it's unclear",
+            "seems like",
+            "appears to",
+            "might be",
+            "possibly",
+            "based on my knowledge"  # This indicates the model is using external knowledge
+        ]
+        
+        if any(phrase in answer.lower() for phrase in uncertainty_phrases):
             return {
                 "question": question,
                 "answers": config.UNKNOWN_ANSWER,
@@ -111,6 +153,57 @@ Answer:"""
             "answers": answer,
             "doc_id": doc_id
         }
+    
+    def _clean_response(self, answer: str) -> str:
+        """Clean up the response to make it more concise and direct"""
+        # Remove common conversational prefixes
+        prefixes_to_remove = [
+            "sure, here's the answer to your question:",
+            "here's the answer:",
+            "the answer is:",
+            "based on the context:",
+            "according to the documents:",
+            "the answer to your question is:",
+            "here is the answer:",
+            "sure, here's the answer:",
+            "the six school values that guide pupil behavior in the code of conduct are:",
+            "the answer:"
+        ]
+        
+        answer_lower = answer.lower()
+        for prefix in prefixes_to_remove:
+            if answer_lower.startswith(prefix):
+                answer = answer[len(prefix):].strip()
+                break
+        
+        # Remove bullet points and convert to comma-separated list
+        lines = answer.split('\n')
+        cleaned_lines = []
+        
+        for line in lines:
+            line = line.strip()
+            if line:
+                # Remove bullet points
+                if line.startswith('•') or line.startswith('-') or line.startswith('*'):
+                    line = line[1:].strip()
+                elif line.startswith(('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.')):
+                    # Remove numbered list formatting
+                    line = line.split('.', 1)[1].strip() if '.' in line else line
+                
+                if line:
+                    cleaned_lines.append(line)
+        
+        # Join multiple items with commas
+        if len(cleaned_lines) > 1:
+            # Check if this looks like a list of items
+            if all(len(line.split()) <= 5 for line in cleaned_lines):  # Short items, likely a list
+                answer = ", ".join(cleaned_lines)
+            else:
+                answer = ". ".join(cleaned_lines)
+        elif cleaned_lines:
+            answer = cleaned_lines[0]
+        
+        return answer.strip()
     
     def _identify_source_document(self, answer: str, context_docs: List[Document]) -> Optional[str]:
         """Identify which document the answer likely came from"""

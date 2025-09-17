@@ -40,10 +40,16 @@ class DocumentProcessor:
         try:
             chunks = self.text_splitter.split_documents(documents)
             
-            # Add chunk metadata
+            # Add chunk metadata (ensure all values are strings for ChromaDB compatibility)
             for i, chunk in enumerate(chunks):
-                chunk.metadata["chunk_id"] = i
-                chunk.metadata["chunk_size"] = len(chunk.page_content)
+                # Clean metadata to avoid ChromaDB issues
+                clean_metadata = {
+                    "doc_id": chunk.metadata.get("doc_id", "unknown"),
+                    "source": chunk.metadata.get("source", "unknown"),
+                    "chunk_id": str(i),
+                    "chunk_size": str(len(chunk.page_content))
+                }
+                chunk.metadata = clean_metadata
             
             return chunks
         except Exception as e:

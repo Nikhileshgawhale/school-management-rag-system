@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 
 # Document processing settings
-CHUNK_SIZE = 300  # Increased for more meaningful chunks
-CHUNK_OVERLAP = 50
+CHUNK_SIZE = 800  # Increased for more meaningful chunks to capture complete concepts
+CHUNK_OVERLAP = 100
 DOCS_PATH = Path("data/docs")
 
 # ChromaDB settings
