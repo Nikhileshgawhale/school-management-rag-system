@@ -1,4 +1,13 @@
-# School Management RAG System
+# 🏫 School Management RAG System
+
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.49.1-FF4B4B.svg)](https://streamlit.io/)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-1.0.20-green.svg)](https://www.trychroma.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> An AI-powered RAG (Retrieval-Augmented Generation) system for querying school policy documents using natural language. Built with Streamlit, ChromaDB, and Ollama's Gemma 2B model.
+
+**🔗 Repository:** [https://github.com/Nikhileshgawhale/school-management-rag-system](https://github.com/Nikhileshgawhale/school-management-rag-system)
 
 ================================================================================
 
