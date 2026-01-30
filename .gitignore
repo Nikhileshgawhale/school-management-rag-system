@@ -103,9 +103,8 @@ ipython_config.py
 
 # pdm
 #   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#pdm.lock
-#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
-#   in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
 #   https://pdm.fming.dev/#use-with-ide
 .pdm.toml
 
@@ -127,6 +126,10 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # Spyder project settings
 .spyderproject
@@ -175,6 +178,7 @@ transformers_cache/
 temp/
 tmp/
 *.tmp
+*.temp
 
 # OS specific
 .DS_Store
@@ -194,4 +198,17 @@ Thumbs.db
 
 # Logs
 logs/
-*.log 
+*.log
+
+# Project specific
+*.zip
+cli_queries.json
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
