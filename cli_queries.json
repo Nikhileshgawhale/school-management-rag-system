@@ -1,0 +1,26 @@
+[
+  {
+    "question": "What is Raising Attainment?",
+    "answers": "According to the context, Raising Attainment is a process where pupils not on track receive timely intervention to help them reach their full potential.",
+    "doc_id": "grading_policy.pdf",
+    "id": "8d23c789-6048-426f-b38d-8d373186e26e",
+    "timestamp": "2025-09-09T13:13:16.665601",
+    "type": "full_query"
+  },
+  {
+    "question": "What are the school values?",
+    "answers": "Our school values are Respect, Responsibility, Kindness, Integrity, Perseverance, and Safety.",
+    "doc_id": "code_of_conduct.pdf",
+    "id": "eacf2206-f61b-476c-8313-64290fe37cd9",
+    "timestamp": "2025-09-09T13:25:02.838390",
+    "type": "full_query"
+  },
+  {
+    "question": "What are the school values?",
+    "answers": "The school values are Respect, Responsibility, Kindness, Integrity, Perseverance, and Safety.",
+    "doc_id": "code_of_conduct.pdf",
+    "id": "d4d350a9-590b-4615-af0f-23fe0a989494",
+    "timestamp": "2025-09-09T16:03:00.171767",
+    "type": "full_query"
+  }
+]
