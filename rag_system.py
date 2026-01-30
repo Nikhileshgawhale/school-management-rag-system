@@ -2,6 +2,13 @@
 Main RAG System for School Management Documents
 Orchestrates document processing, vector storage, and question answering
 """
+import os
+import warnings
+
+# Suppress warnings for cleaner output
+warnings.filterwarnings('ignore', category=FutureWarning, module='huggingface_hub')
+os.environ['CHROMA_TELEMETRY_DISABLED'] = '1'
+
 import json
 import uuid
 from typing import Dict, Any, List, Optional

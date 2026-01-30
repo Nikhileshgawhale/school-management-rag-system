@@ -1,6 +1,13 @@
 """
 Streamlit Web Interface for School Management RAG System
 """
+import warnings
+import os
+
+# Suppress warnings for cleaner output
+warnings.filterwarnings('ignore', category=FutureWarning, module='huggingface_hub')
+os.environ['CHROMA_TELEMETRY_DISABLED'] = '1'
+
 import streamlit as st
 import json
 import time

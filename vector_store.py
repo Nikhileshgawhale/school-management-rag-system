@@ -2,7 +2,13 @@
 Vector store management using ChromaDB with hybrid search capabilities
 """
 import os
+import warnings
 import shutil
+
+# Suppress warnings and disable telemetry
+warnings.filterwarnings('ignore', category=FutureWarning, module='huggingface_hub')
+os.environ['CHROMA_TELEMETRY_DISABLED'] = '1'
+
 from typing import List, Dict, Any, Optional, Tuple
 from langchain.schema import Document
 from langchain_chroma import Chroma
